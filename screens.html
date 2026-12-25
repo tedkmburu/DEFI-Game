@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Field Racer · Screen review</title>
+    <link rel="stylesheet" href="spark/style.css" />
+    <style>
+      body {
+        background: #06091a;
+        overflow: hidden;
+      }
+      nav {
+        background: #131b33;
+        padding: 10px;
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+      }
+      nav a {
+        color: var(--gold);
+        font: italic 18px Russo;
+        text-decoration: none;
+        margin-right: 12px;
+      }
+      select,
+      nav button {
+        font: 600 13px Inter;
+        background: #212b4a;
+        border: 1px solid #465479;
+        min-height: 40px;
+        border-radius: 8px;
+        padding: 0 9px;
+        color: #fff;
+        max-width: 100%;
+      }
+      nav button {
+        color: var(--gold);
+      }
+      #screen {
+        min-width: 0;
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border: 0;
+        transform: translate(-50%, -50%) scale(var(--fit, 1));
+        transform-origin: center;
+      }
+      @media (max-width: 700px) {
+        nav {
+          gap: 5px;
+          padding: 6px;
+        }
+        nav a:first-child {
+          display: none;
+        }
+        nav button,
+        select {
+          padding: 0 6px;
+          font-size: 12px;
+        }
+        #screen {
+          width: calc(100% - 116px);
+        }
+        #course,
+        #size {
+          width: calc(50% - 3px);
+        }
+      }
+      #galleryLink {
+        font: 600 13px Inter;
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid #ffda4755;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Review controls">
+      <a href="game.html">FIELD RACER</a>
+      <button id="previous" aria-label="Previous screen">‹ Prev</button>
+      <select id="screen" aria-label="Screen"></select>
+      <button id="next" aria-label="Next screen">Next ›</button>
+      <select id="course" aria-label="Track"></select>
+      <select id="size" aria-label="Viewport">
+        <option value="fit">Fit window</option>
+        <option value="390x844">Phone · portrait</option>
+        <option value="844x390">Phone · landscape</option>
+        <option value="320x568">Small phone</option>
+        <option value="1024x768">Tablet</option>
+        <option value="1440x900">Desktop</option>
+      </select>
+      <a id="galleryLink" href="tracks.html">All tracks &amp; solutions</a>
+    </nav>
+    <div id="stage"><iframe title="Live game screen" id="frame"></iframe></div>
+    <script src="spark/physics.js"></script>
+    <script src="spark/levels.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const screens = {
+        loading: "Loading",
+        home: "Home",
+        help: "How to play",
+        leaderboard: "Leaderboard",
+        username: "Set username",
+        tracks: "Track select",
+        build: "Race setup",
+        solution: "Solution layout",
+        solve: "Run solution",
+        editor: "Charge slider",
+        fields: "Physics overlays",
+        hint: "Hint",
+        guide: "Placement guide",
+        race: "In motion",
+        miss: "Off track",
+        zero: "Finish · no stars",
+        one: "Finish · one star",
+        two: "Finish · two stars",
+        perfect: "Personal best",
+        final: "Last track",
+      };
+      const screenSelect = $("screen"),
+        course = $("course"),
+        size = $("size"),
+        frame = $("frame"),
+        stage = $("stage");
+      const params = new URLSearchParams(location.search);
+      for (const [key, label] of Object.entries(screens))
+        screenSelect.add(
+          new Option(screenSelect.length + 1 + " / " + Object.keys(screens).length + " · " + label, key),
+        );
+      courses.forEach((l, i) => course.add(new Option(i + 1 + " · " + l.name, i)));
+      for (const el of [screenSelect, course, size]) {
+        if ([...el.options].some((o) => o.value === params.get(el.id))) el.value = params.get(el.id);
+      }
+      function fit() {
+        const [w, h] =
+          size.value === "fit"
+            ? [stage.clientWidth, stage.clientHeight]
+            : size.value.split("x").map(Number);
+        frame.width = w;
+        frame.height = h;
+        frame.style.setProperty("--fit", Math.min(1, stage.clientWidth / w, stage.clientHeight / h));
+      }
+      function show() {
+        const state = screenSelect.value;
+        course.disabled = ["loading", "home", "help", "username", "final"].includes(state);
+        const p = new URLSearchParams({ screen: state, course: course.value, size: size.value });
+        history.replaceState(null, "", "?" + p);
+        $("galleryLink").href = "tracks.html?size=" + size.value + "#track-" + course.value;
+        fit();
+        frame.src = "game.html?inspect=" + state + "&track=" + course.value;
+      }
+      function step(direction) {
+        screenSelect.selectedIndex =
+          (screenSelect.selectedIndex + direction + screenSelect.length) % screenSelect.length;
+        show();
+      }
+      $("previous").onclick = () => step(-1);
+      $("next").onclick = () => step(1);
+      screenSelect.onchange = course.onchange = size.onchange = show;
+      document.addEventListener("keydown", (event) => {
+        if (event.target.tagName === "SELECT") return;
+        if (event.key === "ArrowRight") step(1);
+        if (event.key === "ArrowLeft") step(-1);
+      });
+      new ResizeObserver(fit).observe(stage);
+      show();
+    </script>
+  </body>
+</html>

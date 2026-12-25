@@ -1,45 +1,248 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-     <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, minimum-scale=1.0">
-          <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-9" />
-          <link rel="stylesheet" type="text/css" href="game.css">
-          <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.0.9/css/all.css">
-          <link rel="icon" href="images/edit.png" type="image/gif" sizes="16x16">
-          <title>Game</title>
-     </head>
-     <body>
-          <!-- <div class="loadingScreen" id="loadingScreen">Loading...</div> -->
-     </body>
-     <script        src="game.js?version=123"></script>
-     <script src="mouseEvents.js?version=123"></script>
-     <script src="levelSelect.js?version=123"></script>
-     <script        src="star.js?version=123"></script>
-     <script   src="variables.js?version=123"></script>
-     <script     src="screens.js?version=123"></script>
-     <script      src="charge.js?version=123"></script>
-     <script  src="testCharge.js?version=123"></script>
-     <script  src="fieldLines.js?version=123"></script>
-     <script       src="track.js?version=123"></script>
-     <script      src="levels.js?version=123"></script>
-     <script      src="button.js?version=123"></script>
-     <script       src="popup.js?version=123"></script>
-     <script      src="portal.js?version=123"></script>
-     <script        src="text.js?version=123"></script>
-     <script      src="images.js?version=123"></script>
-     <script      src="p5.min.js"></script>
-     <script      src="p5.sound.min.js"></script>
-     
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEFI • Field Racer</title>
+    <link rel="stylesheet" href="spark/style.css" />
+  </head>
+  <body data-page="home">
+    <div id="boot" role="status">
+      <strong>FIELD RACER</strong>
+      <div></div>
+      Loading circuits…
+    </div>
+    <section id="home">
+      <canvas id="homeArt" aria-hidden="true"></canvas>
+      <img id="racer" src="spark/racer.svg" alt="Red racecar with a lightning bolt on the side" />
+      <div id="hero">
+        <div id="brand">
+          <div class="kicker"><b></b> ELECTRIC FIELD RACING</div>
+          <div class="wordmark" role="heading" aria-level="1">FIELD<br /><span>RACER</span></div>
+          <p>Place charges. Bend your path.<br />Beat the clock.</p>
+        </div>
+        <div id="menu">
+          <button id="start" disabled>
+            <span>Loading…</span
+            ><svg viewBox="0 0 32 24" fill="currentColor">
+              <path d="M0 2h8l8 10-8 10H0l8-10zm13 0h8l8 10-8 10h-8l8-10z" />
+            </svg>
+          </button>
+          <button id="select" data-icon="grid">Track select</button>
+          <button id="ranks" data-icon="cup" aria-label="Leaderboard"><span>Leaderboard</span></button>
+          <span id="credit">created by: Ted Mburu</span>
+        </div>
+      </div>
+    </section>
+    <section id="circuits" hidden>
+      <div class="intro">
+        <h1 class="display">Track <em>select</em></h1>
+        <span id="progress"></span>
+      </div>
+      <nav id="series" aria-label="Track series"></nav>
+      <div id="tracks" aria-label="Tracks"></div>
+      <div id="trackNav">
+        <button id="backTrack" data-icon="left" aria-label="Scroll to previous track"></button>
+        <div><strong id="seriesName"></strong><span id="seriesInfo"></span></div>
+        <button id="forwardTrack" data-icon="right" aria-label="Scroll to next track"></button>
+      </div>
+    </section>
+    <section id="finish" aria-labelledby="finishTitle" hidden>
+      <canvas id="finishArt" aria-hidden="true"></canvas>
+      <div class="podium">
+        <small class="kicker" id="finishTrack"></small>
+        <h1 id="finishTitle" class="display">Race <em>finished</em></h1>
+        <div id="award"></div>
+        <div id="record"></div>
+      </div>
+      <div class="summary">
+        <div class="total"><strong id="earned"></strong><span>PTS</span></div>
+        <div id="base"></div>
+        <div id="breakdown"></div>
+        <p id="lesson"></p>
+      </div>
+      <div class="finishActions">
+        <button id="retry" data-icon="reset">Retry</button>
+        <button id="resultsTracks" data-icon="grid">Tracks</button>
+        <button id="resultRank" data-icon="cup" aria-label="Track leaderboard">
+          <span>Scores</span>
+        </button>
+        <button id="advance" class="primary" data-icon="right"><span></span></button>
+      </div>
+    </section>
+    <header>
+      <button class="logo" aria-label="Home">
+        <svg viewBox="0 0 30 35" aria-hidden="true">
+          <path fill="#ffaf23" d="M12 3h15L17 14h10L4 35l6-15H2Z" />
+          <path fill="#ffdf54" d="M12 1h15L16 12h11L6 30l6-13H2Z" /></svg
+        >DEFI
+      </button>
+      <b id="points"></b>
+      <div class="score">
+        <i class="star" aria-hidden="true"></i><b id="count">0</b> / <span id="maxStars">150</span>
+      </div>
+      <button id="sound" data-icon="sound" aria-label="Mute sound"></button>
+      <button id="help" data-icon="help" aria-label="How to play"><span>How to play</span></button>
+    </header>
+    <section id="leaderboard" class="extra" hidden>
+      <div class="sheet">
+        <div class="sheetTop">
+          <button class="exit" data-icon="home" aria-label="Home"></button>
+          <h1 class="display">Leader<em>board</em></h1>
+          <button id="rename" title="Edit username">
+            <span id="player"></span
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 16L17 3l4 4-13 13-5 1zM14 6l4 4" />
+            </svg>
+          </button>
+        </div>
+        <div class="boardGrid">
+          <div class="rankList">
+            <div class="rankFilter">
+              <button id="prevRank" data-icon="left" aria-label="Previous track"></button>
+              <select id="rankTrack" aria-label="Select leaderboard track"></select>
+              <button id="nextRank" data-icon="right" aria-label="Next track"></button>
+            </div>
+            <div class="rankColumns">
+              <span>#</span><span>Driver</span><span>Time</span><span>Points</span>
+            </div>
+            <div id="standings"></div>
+          </div>
+          <div id="runDetail">
+            <div class="detailTitle">
+              <strong id="driverName"></strong><span id="driverStars"></span>
+            </div>
+            <div class="mapBox">
+              <canvas id="runMap" aria-label="Recorded charge setup and predicted path"></canvas>
+              <div id="layoutData" hidden></div>
+            </div>
+            <div class="layoutBar">
+              <span id="runInfo" aria-live="polite"></span><button id="showLayout">Coordinates</button>
+            </div>
+            <div class="detailActions">
+              <button id="replay" data-icon="play">Replay</button>
+              <button class="primary" id="playerRace">Race track</button>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <span>On this device · Sample rivals are marked DEMO</span
+          ><span>Online scores coming soon</span>
+        </footer>
+        <p id="storageNotice" role="status"></p>
+      </div>
+    </section>
+    <dialog id="identity" aria-labelledby="promptName">
+      <form id="playerForm">
+        <small>FIELD RACER</small>
+        <h2 id="promptName">Choose a driver name</h2>
+        <input
+          id="username"
+          aria-label="Username"
+          placeholder="Driver name"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="16"
+          aria-describedby="nameHelp nameError"
+        />
+        <p id="nameHelp">Use 3–16 letters, digits or underscores. Start with a letter.</p>
+        <span id="nameError" role="alert"></span>
+        <div class="detailActions">
+          <button type="button" id="cancelName">Cancel</button
+          ><button type="submit" class="primary" id="saveName">Start</button>
+        </div>
+      </form>
+    </dialog>
+    <section id="guidebook" class="extra" hidden>
+      <div class="sheet">
+        <div class="sheetTop">
+          <h1 class="display">How to <em>play</em></h1>
+          <button class="exit" data-icon="home">Home</button>
+        </div>
+        <nav id="chapters" aria-label="Lessons"></nav>
+        <div id="lessonCard">
+          <img id="demo" alt="" />
+          <div class="lessonBody">
+            <small id="stepNumber"></small>
+            <h2 id="topic"></h2>
+            <p id="instructions"></p>
+            <div id="exercise">
+              <label for="tryCharge">Charge <output id="chargeValue"></output></label>
+              <input type="range" min="-5" max="5" value="-4" id="tryCharge" />
+            </div>
+            <p id="observation" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="stepControls">
+          <button id="lastPage" data-icon="left">Back</button
+          ><button class="primary" id="nextPage"></button>
+        </div>
+      </div>
+    </section>
+    <main hidden>
+      <div id="hud">
+        <div class="heading">
+          <small id="number"></small>
+          <h1 id="name"></h1>
+        </div>
+        <div id="stats">
+          <b id="timer">0:00</b><span id="usage"></span><span id="collected"></span
+          ><span id="best"></span>
+        </div>
+      </div>
+      <section id="arena">
+        <canvas
+          id="board"
+          tabindex="0"
+          aria-label="Electric field. Use Tab to focus, C to cycle charges, arrows to move and Space to launch."
+        ></canvas>
+        <div id="editor" hidden>
+          <span>−5</span
+          ><input
+            id="strength"
+            type="range"
+            aria-label="Charge strength"
+            min="-5"
+            max="5"
+            step="1"
+            value="0"
+          /><span>+5</span>
+          <button id="remove" data-icon="trash" aria-label="Delete charge"></button>
+          <button id="close" data-icon="close" aria-label="Done editing"></button>
+        </div>
+      </section>
+      <aside id="tools" aria-label="Race controls">
+        <button id="raceHome" data-icon="home">Home</button>
+        <button id="lines" data-icon="lines">Field lines</button>
+        <button id="arrows" data-icon="arrows">Vectors</button>
+        <button id="voltage" data-icon="bolt">Voltage</button>
+        <button id="path" data-icon="path">Full path</button>
+        <button id="reset" data-icon="reset">Reset</button>
+        <button id="flip" hidden>± Flip</button>
+        <button id="launch" class="primary" data-icon="play"><span>Race</span></button>
+      </aside>
+      <div id="coaching">
+        <button id="tip" data-icon="bulb"><span id="message" aria-live="polite"></span></button>
+        <span id="place"></span>
+      </div>
+    </main>
+    <dialog aria-labelledby="title">
+      <button id="dismiss" data-icon="close" aria-label="Close"></button>
+      <h2 id="title"></h2>
+      <div id="content"></div>
+    </dialog>
+    <script src="spark/physics.js"></script>
+    <script src="spark/levels.js"></script>
+    <script src="spark/art.js"></script>
+    <script src="spark/music.js"></script>
+    <script src="spark/field.js"></script>
+    <script src="spark/render.js"></script>
+    <script src="spark/circuit.js"></script>
+    <script src="spark/profanity.js"></script>
+    <script src="spark/players.js"></script>
+    <script src="spark/lessons.js"></script>
+    <script src="spark/ranking.js"></script>
+    <script src="spark/play.js"></script>
+  </body>
 </html>
-
-
-
-<!-- add my name and colleen email address 
-
-https://www.ithaca.edu/academics/school-humanities-and-sciences/physics-and-astronomy/research-opportunities/physics-education-research 
-
-
-
--->
-

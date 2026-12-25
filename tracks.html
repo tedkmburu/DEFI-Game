@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Field Racer · Tracks and solutions</title>
+    <link rel="stylesheet" href="spark/style.css" />
+    <style>
+      body {
+        overflow: auto;
+        display: block;
+        height: auto;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        background: #0b1024f7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 4%;
+        border-bottom: 1px solid var(--edge);
+        z-index: 1;
+        flex-wrap: wrap;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      nav a {
+        color: var(--cyan);
+        margin-right: auto;
+      }
+      nav button,
+      article a {
+        background: #202d4c;
+        border: 1px solid var(--edge);
+        padding: 10px;
+        border-radius: 9px;
+        font-size: 13px;
+      }
+      button[aria-pressed="true"],
+      article a:last-child {
+        color: var(--gold);
+        border-color: #ffda4770;
+      }
+      section {
+        padding: 24px 4%;
+      }
+      p {
+        color: #bac9ed;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #cards {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
+      }
+      article {
+        background: #111b35;
+        border: 1px solid #354464;
+        border-radius: 16px;
+        overflow: hidden;
+        scroll-margin-top: 130px;
+      }
+      article:target {
+        border-color: var(--cyan);
+      }
+      h2 {
+        font: italic 20px Russo;
+        margin: 16px;
+      }
+      h2 span {
+        color: var(--gold);
+        margin-right: 10px;
+      }
+      article img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 2;
+        background: var(--grid), radial-gradient(ellipse, #19294b, #0a1026);
+        background-size:
+          32px 32px,
+          32px 32px,
+          auto;
+      }
+      article p {
+        margin: 12px 16px;
+        font-variant-numeric: tabular-nums;
+        user-select: text;
+      }
+      article div {
+        display: flex;
+        gap: 6px;
+        padding: 0 12px 14px;
+      }
+      article a {
+        text-align: center;
+        flex: 1;
+        padding: 12px 3px;
+      }
+      a:hover {
+        color: var(--cyan);
+      }
+      @media (max-width: 440px) {
+        nav a {
+          width: 100%;
+        }
+        nav button {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="screens.html">‹ Screen review</a
+      ><button id="initial" aria-pressed="true">Starting layouts</button
+      ><button id="solution" aria-pressed="false">Show solutions</button>
+    </nav>
+    <section>
+      <h1 class="display">Track <em>gallery</em></h1>
+      <p>
+        Compare every circuit with its three-star solution. Positions are (x, y) in track coordinates.
+        Open any layout in screen review to try it without saving scores.
+      </p>
+      <div id="cards"></div>
+    </section>
+    <script src="spark/physics.js"></script>
+    <script src="spark/levels.js"></script>
+    <script src="spark/art.js"></script>
+    <script src="spark/field.js"></script>
+    <script src="spark/render.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const cards = document.getElementById("cards");
+      let solved = params.get("mode") === "solution";
+      const canvas = document.createElement("canvas"),
+        renderer = Renderer(canvas);
+      function draw(card) {
+        const index = Number(card.dataset.index),
+          level = courses[index],
+          charges = solved ? level.solution : level.initial;
+        const run = Physics.simulate(level, charges);
+        renderer.resize(index, charges, { width: 1000, height: 500 });
+        renderer.draw(
+          { index, level, charges, run, frame: null, selected: -1, lines: true, path: solved },
+          0,
+        );
+        const img = card.querySelector("img");
+        img.src = canvas.toDataURL();
+        img.alt = level.name + (solved ? " three-star path" : " starting layout");
+      }
+      const observer =
+        typeof IntersectionObserver === "undefined"
+          ? null
+          : new IntersectionObserver(
+              (entries) => {
+                for (const entry of entries)
+                  if (entry.isIntersecting) {
+                    observer.unobserve(entry.target);
+                    draw(entry.target);
+                  }
+              },
+              { rootMargin: "450px" },
+            );
+      function describe(list) {
+        return list.map(({ x, y, q }) => (q > 0 ? "+" : "") + q + " (" + x + ", " + y + ")").join(" · ");
+      }
+      courses.forEach((level, i) => {
+        const card = document.createElement("article");
+        card.id = "track-" + i;
+        card.dataset.index = i;
+        card.innerHTML =
+          "<h2><span>" +
+          String(i + 1).padStart(2, "0") +
+          "</span>" +
+          level.name +
+          '</h2><img alt=""/><p></p><div></div>';
+        for (const [screen, label] of [
+          ["build", "Open track"],
+          ["solution", "Solution"],
+          ["solve", "Run solution"],
+        ]) {
+          const a = document.createElement("a");
+          a.href =
+            "screens.html?" +
+            new URLSearchParams({ screen, course: i, size: params.get("size") || "fit" });
+          a.textContent = label;
+          card.lastChild.append(a);
+        }
+        cards.append(card);
+      });
+      function show(mode) {
+        solved = mode === "solution";
+        for (const id of ["initial", "solution"])
+          document.getElementById(id).setAttribute("aria-pressed", mode === id);
+        params.set("mode", mode);
+        history.replaceState(null, "", "?" + params + location.hash);
+        for (const card of cards.children) {
+          const level = courses[card.dataset.index];
+          card.querySelector("p").textContent =
+            (solved ? "Solution · " : "Start · ") +
+            (describe(solved ? level.solution : level.initial) || "No movable charges") +
+            (level.fixed.length ? " • Fixed · " + describe(level.fixed) : "");
+          card.querySelector("img").removeAttribute("src");
+          if (observer) observer.observe(card);
+          else draw(card);
+        }
+      }
+      for (const id of ["initial", "solution"]) document.getElementById(id).onclick = () => show(id);
+      show(solved ? "solution" : "initial");
+    </script>
+  </body>
+</html>

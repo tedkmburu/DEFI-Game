@@ -1,3 +1,56 @@
+# DEFI · Field Racer
+
+Open [game.html](game.html) in a modern browser. The game runs locally with no build step, account or network connection. You can also serve the repository using `python3 -m http.server 8091 --bind 127.0.0.1` and open http://127.0.0.1:8091/.
+
+Open [Screen review](screens.html) to inspect 20 game states. Open [All tracks & solutions](tracks.html) to compare starting layouts with three-star paths, inspect charge positions and run solutions in the game. Use Prev and Next or select a screen, track and viewport size. The review uses sample progress and keeps the in-motion preview paused. It never reads or writes your game scores.
+
+Open **How to play** with the question mark to practice steering without a timer. On the Try page, try the slider and watch the predicted path change.
+
+Choose a driver name on first launch. **Leaderboard** on the home screen opens your last track. **Scores** after a finish opens that track’s standings. Use the arrows or track list to switch. Select a driver to see the layout, view exact coordinates or replay the race including any manual flips. A higher score replaces your saved setup. A tie goes to the faster time. The three DEMO drivers have fictional times and playable layouts. Online scores are coming soon.
+
+One driver is active per browser on this device. Use the pencil beside your name to rename your driver. Clearing site data removes local records. Existing installations retain the last active driver. Older scores without recorded times and layouts display a dash.
+
+Choose **Start racing** or open **Track select** to pick one of 50 circuits across ten series. On **First Spark**, drag the blue point charge toward the middle star and press **Race**. Swipe horizontally, use the arrows or jump to a numbered series in Track select. Keep your car on the asphalt and cross the checkered line. Collect all 150 stars and improve your best scores.
+
+- Double-tap or double-click open space to place a neutral point. Drag to move it. Select it and use the slider underneath to set the charge from −5 through zero to +5. Reset restores the starting layout while keeping your time and attempts.
+- Gold **v** and green **F** appear during every race. Longer arrows mean higher speed or stronger force, with a separate compressed scale for each. At zero force the label reads **F = 0**. Toggle **Vectors** to see the surrounding field. Strong fields have thicker, more opaque cyan arrows. A negative car accelerates against the field. **Voltage** colors the field by electric potential. Red is positive, blue is negative and the color fades toward zero. **Full path** predicts the run without manual flips.
+- During a race, tap **Flip charge** or press **F** to reverse the electric force. Your velocity is continuous through the switch. Purple wormholes change position, pink gates automatically reverse polarity. Use the gates shown before finishing. Orange dots mark a failed run.
+- Tap the tip for an optional guide. Use **0**, **P** or **N** to add a neutral, positive or negative source at center, **C** to cycle sources, arrows to move, Shift for smaller steps, **+** or **−** to adjust, Delete to remove, Escape to deselect, Space to race or stop and **R** to reset. Focused buttons respond to Space.
+
+Tracks 21–25 build from the first apex through linked turns to **The S**. Later circuits vary the two lobes, the car sign and the fixed charges. In placement guide mode, points snap near a marked position. The slider still controls their signed strengths.
+
+Tracks 36–50 introduce ordered velocity pads. Green chevrons multiply speed, amber bars reduce it, and cyan diamonds check precision without changing velocity. All three are game mechanics. The original 35 circuits keep their classic centerlines and constant widths. Seven later circuits gradually widen or narrow along the course. Off-center stars reward choosing a racing line.
+
+Menu music begins after a user interaction when sound is enabled. It fades out as soon as a circuit opens. The victory fanfare adds a high note for each star.
+
+### Scoring
+
+Start with 1,000 points for finishing plus 250 per star. Multiply the base by all five factors and round once at the end.
+
+| Factor | Multiplier |
+| --- | --- |
+| All three stars | ×1.50 |
+| No Full path or placement guide | ×1.30 |
+| First launch succeeds | ×1.25 |
+| Active time | ×1.60, less 0.01 every two seconds down to ×1.00 |
+| Charge efficiency | ×1.60, less 0.10 per movable charge in the final setup |
+
+Unearned bonuses count as ×1.00. Planning and racing both count toward active time. Dialogs and hidden tabs pause the clock. Stopping a run counts as an attempt. Turning off Full path or resetting the board does not restore preview eligibility. The driver inherits existing stars, last track, sound settings and compatible scores. Point records from the older scoring system remain in their original browser storage.
+
+Retry or re-enter from track select for a fresh timed run. Total points sum your best score per track. Star records are independent. Progress and sound settings use local browser storage when available.
+
+## Implementation
+
+The current game lives in `spark/`. The engine integrates motion using velocity Verlet at 240 steps per simulated second. A softened Coulomb potential keeps close passes finite. The model uses scaled units, stationary sources and a unit-mass probe. Portals and switches are game rules. The preview and playback use the same samples. Run `node --test tests/*.test.js` with Node 20+ to verify the routes and physical invariants.
+
+The offline username filter uses [Obscenity 0.4.6](spark/Obscenity-LICENSE) with its English dataset and recommended transformers. The bundled script in `spark/profanity.js` exposes `containsProfanity` using the matcher's `hasMatch` method. Additional naming rules and normalization are in `spark/players.js`.
+
+## Original version and project notes
+
+The [classic offline game](offline/game.html) remains available. The following documentation describes the original p5.js implementation and its research goals.
+
+---
+
 <!--
 *** Thanks for checking out the Best-README-Template. If you have a suggestion
 *** that would make this better, please fork the repo and create a pull request
